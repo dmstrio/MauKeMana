@@ -204,9 +204,9 @@ export async function fetchPlaces(params: {
   if (!data || !Array.isArray(data.elements)) {
     throw lastError instanceof Error
       ? new Error(
-          'Server data OpenStreetMap sedang sibuk. Silakan coba lagi dalam beberapa saat.'
+          'Server kami sedang ramai, daftar tempat belum bisa dimuat saat ini. Tunggu beberapa detik lalu coba lagi.'
         )
-      : new Error('Gagal memuat data tempat dari OpenStreetMap.');
+      : new Error('Server kami sedang ramai. Silakan coba lagi dalam beberapa saat.');
   }
 
   const seen = new Set<string>();
