@@ -6,7 +6,7 @@ import {
 } from '@lucide/astro';
 ---
 
-<section id="step-3" class="mk-bg-results hidden min-h-0 w-full flex-1 flex-col gap-3 px-4 py-3.5 sm:px-6">
+<section id="step-3" class="mk-bg-results hidden w-full flex-col gap-3 px-4 py-3.5 sm:px-6 lg:min-h-0 lg:flex-1">
   <!-- 1. Bar Keterangan Lokasi -->
   <div class="flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs">
     <div class="flex min-w-0 items-center gap-2 text-sm">
@@ -74,7 +74,7 @@ import {
   </div>
 
   <!-- Results Content -->
-  <div id="results-content" class="flex min-h-0 flex-1 flex-col gap-3">
+  <div id="results-content" class="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
     <!-- 2. Top 5 Terbaik di Sekitarmu -->
     <div class="shrink-0">
       <div class="mb-2.5 flex flex-wrap items-end justify-between gap-2">
@@ -100,11 +100,11 @@ import {
         </div>
       </div>
 
-      <div id="top5-list" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5"></div>
+      <div id="top5-list" class="mk-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:gap-3.5 sm:overflow-visible sm:pb-0 lg:grid-cols-5"></div>
     </div>
 
-    <!-- 3. Semua yang Terdekat (internal scroll only) -->
-    <div class="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl border border-orange-200/80 bg-white p-3.5 shadow-xs">
+    <!-- 3. Semua yang Terdekat (internal scroll on desktop, comfortable height on mobile) -->
+    <div class="flex flex-col gap-3 rounded-2xl border border-orange-200/80 bg-white p-3.5 shadow-xs lg:min-h-0 lg:flex-1">
       <div class="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex flex-wrap items-center gap-2">
           <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-brand-orange">
@@ -138,7 +138,7 @@ import {
         </div>
       </div>
 
-      <div id="nearby-list" class="mk-scroll-orange grid min-h-0 flex-1 grid-cols-1 content-start gap-2.5 overflow-y-auto pr-1.5 sm:grid-cols-2 lg:grid-cols-4"></div>
+      <div id="nearby-list" class="mk-scroll-orange grid max-h-[420px] grid-cols-1 content-start gap-2.5 overflow-y-auto pr-1.5 sm:grid-cols-2 lg:max-h-none lg:min-h-0 lg:flex-1 lg:grid-cols-4"></div>
     </div>
   </div>
 

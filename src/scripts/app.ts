@@ -463,6 +463,13 @@ function updateStepUI(): void {
     }
   });
 
+  // Toggle mobile "← Awal" button visibility (only on steps 2 & 3)
+  const mobileHomeBtn = document.getElementById('mobile-home-btn');
+  if (mobileHomeBtn) {
+    mobileHomeBtn.classList.toggle('hidden', state.step === 1);
+    mobileHomeBtn.classList.toggle('inline-flex', state.step !== 1);
+  }
+
   // Update connecting lines between steps
   document.querySelectorAll<HTMLElement>('[data-step-line]').forEach((line) => {
     const lineIdx = Number(line.dataset.stepLine);
@@ -608,7 +615,7 @@ function initStep1(): void {
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
       }
-    }, 400);
+    }, 250);
   });
 
   clearBtn.addEventListener('click', () => {
@@ -786,7 +793,7 @@ function applyPhotoToCard(placeId: string, photo: PhotoResult | null): void {
 
 function buildTop5Card(place: PlaceItem, rank: number): HTMLElement {
   const card = document.createElement('article');
-  card.className = `mk-fade-up group flex flex-col overflow-hidden rounded-xl border bg-white shadow-2xs transition hover:shadow-md ${
+  card.className = `mk-fade-up group flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border bg-white shadow-2xs transition hover:shadow-md sm:w-auto sm:shrink ${
     rank === 1 ? 'border-orange-300 ring-1 ring-orange-200' : 'border-slate-200 hover:border-orange-300'
   }`;
 
@@ -1038,6 +1045,7 @@ function init(): void {
   }
 
   el('brand-home-btn').addEventListener('click', () => goToStep(1));
+  document.getElementById('mobile-home-btn')?.addEventListener('click', () => goToStep(1));
   document.querySelectorAll<HTMLButtonElement>('[data-step-nav]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = Number(btn.dataset.stepNav) as 1 | 2 | 3;

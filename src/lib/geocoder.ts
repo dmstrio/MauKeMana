@@ -22,7 +22,14 @@ interface PhotonResponse {
   features?: PhotonFeature[];
 }
 
-function buildSuggestion(feature: PhotonFeature): GeocodeSuggestion | null {
+interface NominatimItem {
+  lat?: string;
+  lon?: string;
+  name?: string;
+  display_name?: string;
+}
+
+function buildPhotonSuggestion(feature: PhotonFeature): GeocodeSuggestion | null {
   const coords = feature.geometry?.coordinates;
   if (!coords || coords.length < 2) return null;
   const [lng, lat] = coords;
@@ -35,8 +42,6 @@ function buildSuggestion(feature: PhotonFeature): GeocodeSuggestion | null {
   const areaParts = [p.district, p.city || p.town || p.village, p.state, p.country].filter(
     (part): part is string => Boolean(part) && part !== primary
   );
-
-  // Deduplicate areaParts
   const uniqueArea = Array.from(new Set(areaParts));
   const sublabel = uniqueArea.slice(0, 2).join(', ');
   const label =
@@ -52,6 +57,75 @@ function buildSuggestion(feature: PhotonFeature): GeocodeSuggestion | null {
   };
 }
 
+async function fetchPhoton(
+  query: string,
+  limit: number,
+  signal?: AbortSignal
+): Promise<GeocodeSuggestion[]> {
+  const params = new URLSearchParams({
+    q: query,
+    limit: String(limit),
+  });
+  const res = await fetch(`https://photon.komoot.io/api/?${params.toString()}`, {
+    signal,
+    headers: { Accept: 'application/json' },
+  });
+  if (!res.ok) throw new Error(`Photon HTTP ${res.status}`);
+  const data = (await res.json()) as PhotonResponse;
+  const features = Array.isArray(data.features) ? data.features : [];
+  const results: GeocodeSuggestion[] = [];
+  const seen = new Set<string>();
+
+  for (const f of features) {
+    const s = buildPhotonSuggestion(f);
+    if (!s) continue;
+    const key = `${s.label.toLowerCase()}:${s.lat.toFixed(3)}:${s.lng.toFixed(3)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    results.push(s);
+  }
+  return results;
+}
+
+async function fetchNominatim(
+  query: string,
+  limit: number,
+  signal?: AbortSignal
+): Promise<GeocodeSuggestion[]> {
+  const params = new URLSearchParams({
+    format: 'jsonv2',
+    q: query,
+    limit: String(limit),
+  });
+  const res = await fetch(
+    `https://nominatim.openstreetmap.org/search?${params.toString()}`,
+    {
+      signal,
+      headers: { Accept: 'application/json' },
+    }
+  );
+  if (!res.ok) throw new Error(`Nominatim HTTP ${res.status}`);
+  const data = (await res.json()) as NominatimItem[];
+  if (!Array.isArray(data)) return [];
+
+  const results: GeocodeSuggestion[] = [];
+  for (const item of data) {
+    const lat = Number(item.lat);
+    const lng = Number(item.lon);
+    if (Number.isNaN(lat) || Number.isNaN(lng)) continue;
+    const parts = (item.display_name || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const primary = item.name || parts[0];
+    if (!primary) continue;
+    const sublabel = parts.slice(1, 3).join(', ') || 'Lokasi Global';
+    const label = parts[1] && !primary.includes(parts[1]) ? `${primary}, ${parts[1]}` : primary;
+    results.push({ label, sublabel, lat, lng });
+  }
+  return results;
+}
+
 export async function searchLocations(
   query: string,
   signal?: AbortSignal,
@@ -64,57 +138,21 @@ export async function searchLocations(
   const cached = getCached<GeocodeSuggestion[]>(cacheKey);
   if (cached) return cached;
 
-  const fetchPhoton = async (withLang: boolean): Promise<GeocodeSuggestion[]> => {
-    const params = new URLSearchParams({
-      q: trimmed,
-      limit: String(limit),
-    });
-    if (withLang) {
-      params.set('lang', 'id');
-    }
-
-    const res = await fetch(`https://photon.komoot.io/api/?${params.toString()}`, {
-      signal,
-      headers: {
-        Accept: 'application/json',
-      },
-    });
-    if (!res.ok) {
-      throw new Error(`Geocoder error: ${res.status}`);
-    }
-    const data = (await res.json()) as PhotonResponse;
-    const features = Array.isArray(data.features) ? data.features : [];
-    const results: GeocodeSuggestion[] = [];
-    const seen = new Set<string>();
-
-    for (const f of features) {
-      const s = buildSuggestion(f);
-      if (!s) continue;
-      const key = `${s.label.toLowerCase()}:${s.lat.toFixed(3)}:${s.lng.toFixed(3)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      results.push(s);
-    }
-    return results;
-  };
-
+  // 1. Primary: Photon (no unsupported lang param)
   try {
-    const results = await fetchPhoton(true);
+    const results = await fetchPhoton(trimmed, limit, signal);
     if (results.length > 0) {
       setCached(cacheKey, results);
       return results;
     }
-    // Fallback without lang parameter
-    const fallback = await fetchPhoton(false);
-    setCached(cacheKey, fallback);
-    return fallback;
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
-      throw err;
-    }
-    // Retry once without lang
-    const fallback = await fetchPhoton(false);
-    setCached(cacheKey, fallback);
-    return fallback;
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
   }
+
+  // 2. Fallback: OpenStreetMap Nominatim
+  const fallback = await fetchNominatim(trimmed, limit, signal);
+  if (fallback.length > 0) {
+    setCached(cacheKey, fallback);
+  }
+  return fallback;
 }
