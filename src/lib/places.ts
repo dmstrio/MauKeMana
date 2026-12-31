@@ -34,12 +34,15 @@ function buildOverpassQuery(
   const clauses: string[] = [];
 
   if (cleanKeyword.length >= 2) {
+    // Specific keyword search: strictly match name, cuisine, brand, or description within radius
     const regex = escapeRegex(cleanKeyword);
     clauses.push(`nwr(around:${radiusMeters},${lat},${lng})["name"~"${regex}",i];`);
-  }
-
-  const category = getCategoryConfig(categoryId);
-  if (cleanKeyword.length < 2 || categoryId !== 'bebas') {
+    clauses.push(`nwr(around:${radiusMeters},${lat},${lng})["cuisine"~"${regex}",i]["name"];`);
+    clauses.push(`nwr(around:${radiusMeters},${lat},${lng})["brand"~"${regex}",i]["name"];`);
+    clauses.push(`nwr(around:${radiusMeters},${lat},${lng})["description"~"${regex}",i]["name"];`);
+  } else {
+    // Empty keyword: fetch everything matching the selected category
+    const category = getCategoryConfig(categoryId);
     for (const filter of category.osmFilters) {
       const valuePattern = filter.values.join('|');
       clauses.push(
