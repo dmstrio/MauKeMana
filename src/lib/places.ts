@@ -48,7 +48,8 @@ function buildOverpassQuery(
     }
   }
 
-  return `[out:json][timeout:15];\n(\n  ${clauses.join('\n  ')}\n);\nout center tags 200;`;
+  const maxLimit = radiusMeters >= 15000 ? 100 : 150;
+  return `[out:json][timeout:25];\n(\n  ${clauses.join('\n  ')}\n);\nout center tags ${maxLimit};`;
 }
 
 function formatAddress(tags: Record<string, string>): string {
@@ -191,7 +192,7 @@ export async function fetchPlaces(params: {
   // Sequential failover across public Overpass instances
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
-      data = await fetchWithTimeout(endpoint, query, 15000);
+      data = await fetchWithTimeout(endpoint, query, 25000);
       if (data && Array.isArray(data.elements)) {
         break;
       }
