@@ -23,36 +23,46 @@ function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function computeBbox(lat: number, lng: number, radiusKm: number): string {
+  const latDelta = radiusKm / 111.32;
+  const cosLat = Math.max(0.01, Math.cos((lat * Math.PI) / 180));
+  const lngDelta = radiusKm / (111.32 * cosLat);
+  const south = (lat - latDelta).toFixed(5);
+  const west = (lng - lngDelta).toFixed(5);
+  const north = (lat + latDelta).toFixed(5);
+  const east = (lng + lngDelta).toFixed(5);
+  return `${south},${west},${north},${east}`;
+}
+
 function buildOverpassQuery(
   lat: number,
   lng: number,
-  radiusMeters: number,
+  radiusKm: number,
   categoryId: CategoryId,
   keyword: string
 ): string {
   const cleanKeyword = keyword.trim();
+  const bbox = computeBbox(lat, lng, radiusKm);
   const clauses: string[] = [];
 
   if (cleanKeyword.length >= 2) {
-    // Specific keyword search: strictly match name, cuisine, brand, or description within radius
+    // Fast indexed keyword search using bounding box
     const regex = escapeRegex(cleanKeyword);
-    clauses.push(`nwr(around:${radiusMeters},${lat},${lng})["name"~"${regex}",i];`);
-    clauses.push(`nwr(around:${radiusMeters},${lat},${lng})["cuisine"~"${regex}",i]["name"];`);
-    clauses.push(`nwr(around:${radiusMeters},${lat},${lng})["brand"~"${regex}",i]["name"];`);
-    clauses.push(`nwr(around:${radiusMeters},${lat},${lng})["description"~"${regex}",i]["name"];`);
+    clauses.push(`node["name"~"${regex}",i];`);
+    clauses.push(`way["name"~"${regex}",i];`);
+    clauses.push(`node["cuisine"~"${regex}",i]["name"];`);
   } else {
-    // Empty keyword: fetch everything matching the selected category
+    // Fast bounding-box category search (uses spatial index)
     const category = getCategoryConfig(categoryId);
     for (const filter of category.osmFilters) {
       const valuePattern = filter.values.join('|');
-      clauses.push(
-        `nwr(around:${radiusMeters},${lat},${lng})["${filter.key}"~"^(${valuePattern})$"]["name"];`
-      );
+      clauses.push(`node["${filter.key}"~"^(${valuePattern})$"]["name"];`);
+      clauses.push(`way["${filter.key}"~"^(${valuePattern})$"]["name"];`);
     }
   }
 
-  const maxLimit = radiusMeters >= 15000 ? 100 : 150;
-  return `[out:json][timeout:25];\n(\n  ${clauses.join('\n  ')}\n);\nout center tags ${maxLimit};`;
+  const maxLimit = radiusKm >= 15 ? 80 : 120;
+  return `[out:json][timeout:10][bbox:${bbox}];\n(\n  ${clauses.join('\n  ')}\n);\nout center tags ${maxLimit};`;
 }
 
 function formatAddress(tags: Record<string, string>): string {
@@ -185,23 +195,19 @@ export async function fetchPlaces(params: {
   const cached = getCached<PlaceItem[]>(cacheKey);
   if (cached) return cached;
 
-  const radiusMeters = Math.round(radiusKm * 1000);
-  const query = buildOverpassQuery(lat, lng, radiusMeters, categoryId, cleanKeyword);
+  const query = buildOverpassQuery(lat, lng, radiusKm, categoryId, cleanKeyword);
   const category = getCategoryConfig(categoryId);
 
   let data: OverpassResponse | null = null;
   let lastError: unknown = null;
 
-  // Sequential failover across public Overpass instances
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
-      data = await fetchWithTimeout(endpoint, query, 25000);
-      if (data && Array.isArray(data.elements)) {
-        break;
-      }
-    } catch (err) {
-      lastError = err;
-    }
+  // Fast race across public Overpass servers with short 10s timeout
+  try {
+    data = await Promise.any(
+      OVERPASS_ENDPOINTS.map((endpoint) => fetchWithTimeout(endpoint, query, 10000))
+    );
+  } catch (err) {
+    lastError = err;
   }
 
   if (!data || !Array.isArray(data.elements)) {
@@ -230,6 +236,7 @@ export async function fetchPlaces(params: {
     seen.add(nameKey);
 
     const distanceKm = haversineKm(lat, lng, itemLat, itemLng);
+    if (distanceKm > radiusKm) continue;
     const { score, reasons } = scorePlace(tags, distanceKm, radiusKm, cleanKeyword);
 
     places.push({
