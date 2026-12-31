@@ -1,0 +1,36 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'MauKeMana — Cari Destinasi & Kuliner Terdekat',
+  description = 'Temukan 5 tempat terbaik dan semua yang terdekat di seluruh dunia. Gratis, tanpa login, berbasis data OpenStreetMap, OpenFreeMap, dan Wikimedia.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="id" class="h-dvh w-full overflow-y-auto lg:overflow-hidden">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#023453" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+  </head>
+  <body class="flex h-dvh w-full flex-col overflow-y-auto bg-white text-brand-navy antialiased lg:overflow-hidden">
+    <slot />
+  </body>
+</html>

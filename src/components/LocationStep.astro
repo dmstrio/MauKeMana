@@ -1,0 +1,138 @@
+---
+import { Award, Globe, LocateFixed, MapPin, Search, X } from '@lucide/astro';
+import { PRESET_LOCATIONS } from '../data/config';
+---
+
+<section id="step-1" class="mk-bg-location flex h-full min-h-0 w-full flex-col justify-between px-5 py-4 sm:px-7">
+  <div class="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center">
+    <!-- Badge -->
+    <div class="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-orange-200/80 bg-orange-50 px-3 py-1 text-xs font-semibold text-brand-orange">
+      <MapPin class="h-3.5 w-3.5" />
+      <span>Cari Destinasi &amp; Kuliner Terdekat</span>
+    </div>
+
+    <!-- Hero Title -->
+    <h1 class="mb-2 text-2xl font-extrabold tracking-tight text-brand-navy sm:text-3xl xl:text-[34px] xl:leading-tight">
+      Mau jalan atau makan ke mana hari ini?
+    </h1>
+    <p class="mb-5 text-sm text-slate-500">
+      Pilih lokasi di bawah atau klik langsung di peta sebelah kanan.
+    </p>
+
+    <!-- GPS CTA Button -->
+    <button
+      id="use-gps-btn"
+      type="button"
+      class="flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-brand-orange px-4 py-2.5 text-white shadow-md shadow-brand-orange/25 transition hover:bg-brand-orange-hover focus:outline-none focus:ring-4 focus:ring-brand-orange/25 active:scale-[0.99]"
+    >
+      <LocateFixed class="h-5 w-5 shrink-0" stroke-width={2.2} />
+      <span class="flex flex-col items-start text-left leading-tight">
+        <span class="text-sm font-bold sm:text-base">Gunakan Lokasi Saat Ini</span>
+        <span class="text-[11px] font-medium text-orange-100">Deteksi otomatis via GPS perangkat</span>
+      </span>
+    </button>
+
+    <!-- GPS Status Message -->
+    <div
+      id="gps-status"
+      class="mt-2 hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800"
+      role="status"
+    ></div>
+
+    <!-- Divider -->
+    <div class="my-3.5 flex items-center gap-3">
+      <div class="h-px flex-1 bg-slate-200"></div>
+      <span class="text-[11px] font-medium text-slate-400">atau cari lokasi manual</span>
+      <div class="h-px flex-1 bg-slate-200"></div>
+    </div>
+
+    <!-- Manual Search Form (dropdown floats over chips) -->
+    <div class="relative">
+      <form id="location-search-form" class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 transition focus-within:border-brand-orange focus-within:ring-4 focus-within:ring-brand-orange/15">
+        <Search class="ml-2 h-4 w-4 shrink-0 text-slate-400" />
+        <input
+          id="location-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Contoh: Menteng Jakarta, Tokyo, atau Menara Eiffel"
+          class="min-h-[40px] w-full flex-1 bg-transparent px-1 text-sm font-medium text-brand-navy placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+        />
+        <button
+          id="location-clear-btn"
+          type="button"
+          class="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-brand-navy"
+          aria-label="Hapus pencarian"
+        >
+          <X class="h-4 w-4" />
+        </button>
+        <button
+          id="location-submit-btn"
+          type="submit"
+          class="min-h-[40px] cursor-pointer rounded-lg bg-brand-orange px-4 text-xs font-bold text-white transition hover:bg-brand-orange-hover focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
+        >
+          CARI
+        </button>
+      </form>
+
+      <!-- Autocomplete Dropdown -->
+      <div
+        id="location-suggestions"
+        class="absolute left-0 right-0 top-[calc(100%+6px)] z-30 hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-300/40"
+        role="listbox"
+      ></div>
+    </div>
+
+    <p id="location-search-error" class="mt-1.5 hidden text-xs font-medium text-red-600"></p>
+
+    <!-- Quick Presets -->
+    <div class="mt-4">
+      <p class="mb-2 text-[11px] font-semibold text-slate-500">Pencarian cepat:</p>
+      <div class="flex flex-wrap gap-1.5">
+        {PRESET_LOCATIONS.map((preset) => (
+          <button
+            type="button"
+            data-preset-id={preset.id}
+            data-preset-label={preset.label}
+            data-preset-sublabel={preset.sublabel}
+            data-preset-lat={preset.lat}
+            data-preset-lng={preset.lng}
+            class="preset-chip inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-navy transition hover:border-brand-orange/60 hover:bg-orange-50 hover:text-brand-orange"
+          >
+            <MapPin class="h-3 w-3 text-slate-400" />
+            <span>{preset.shortLabel}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 3 Micro Feature Highlights -->
+    <div class="mt-5 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4">
+      <div class="flex items-start gap-2">
+        <LocateFixed class="mt-0.5 h-4 w-4 shrink-0 text-brand-navy" />
+        <div class="min-w-0">
+          <p class="truncate text-xs font-bold text-brand-navy">Akurat &amp; Instan</p>
+          <p class="text-[10px] leading-tight text-slate-500">Deteksi GPS langsung</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-2">
+        <Award class="mt-0.5 h-4 w-4 shrink-0 text-brand-navy" />
+        <div class="min-w-0">
+          <p class="truncate text-xs font-bold text-brand-navy">Top 5 Terbaik</p>
+          <p class="text-[10px] leading-tight text-slate-500">Info publik &amp; jarak</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-2">
+        <Globe class="mt-0.5 h-4 w-4 shrink-0 text-brand-navy" />
+        <div class="min-w-0">
+          <p class="truncate text-xs font-bold text-brand-navy">Seluruh Dunia</p>
+          <p class="text-[10px] leading-tight text-slate-500">Dalam &amp; luar negeri</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact attribution inside left panel -->
+  <p class="shrink-0 pt-2 text-center text-[11px] text-slate-400">
+    © 2026 MauKeMana. Hak cipta dilindungi.
+  </p>
+</section>

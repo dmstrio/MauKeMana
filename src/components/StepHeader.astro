@@ -1,0 +1,68 @@
+---
+import { Check, MapPin } from '@lucide/astro';
+---
+
+<header class="sticky top-0 z-40 h-14 w-full shrink-0 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+  <div class="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-5">
+    <!-- Brand -->
+    <button
+      id="brand-home-btn"
+      type="button"
+      class="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg py-1 text-left transition hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-brand-orange/40"
+      aria-label="Kembali ke halaman awal MauKeMana"
+    >
+      <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-orange text-white shadow-sm shadow-brand-orange/30">
+        <MapPin class="h-4.5 w-4.5" stroke-width={2.4} />
+      </span>
+      <span class="text-lg font-extrabold tracking-tight text-brand-navy">
+        MauKeMana
+      </span>
+    </button>
+
+    <!-- Linear 3-Step Indicator (Connected Line Style) -->
+    <nav aria-label="Tahapan pencarian" class="hidden flex-1 items-center justify-center gap-2 md:flex">
+      <button
+        type="button"
+        data-step-nav="1"
+        class="step-pill flex cursor-pointer items-center gap-2 rounded-full border border-transparent px-3 py-1 text-xs font-semibold transition sm:text-sm"
+      >
+        <span class="step-badge flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold">
+          <span class="step-num">1</span>
+          <Check class="step-check hidden h-3.5 w-3.5" stroke-width={3} />
+        </span>
+        <span class="whitespace-nowrap">Lokasi</span>
+      </button>
+
+      <span data-step-line="1" class="step-line h-0.5 w-10 rounded-full bg-slate-200 transition-colors lg:w-16"></span>
+
+      <button
+        type="button"
+        data-step-nav="2"
+        class="step-pill flex cursor-pointer items-center gap-2 rounded-full border border-transparent px-3 py-1 text-xs font-semibold transition sm:text-sm"
+      >
+        <span class="step-badge flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold">
+          <span class="step-num">2</span>
+          <Check class="step-check hidden h-3.5 w-3.5" stroke-width={3} />
+        </span>
+        <span class="whitespace-nowrap">Kategori</span>
+      </button>
+
+      <span data-step-line="2" class="step-line h-0.5 w-10 rounded-full bg-slate-200 transition-colors lg:w-16"></span>
+
+      <button
+        type="button"
+        data-step-nav="3"
+        class="step-pill flex cursor-pointer items-center gap-2 rounded-full border border-transparent px-3 py-1 text-xs font-semibold transition sm:text-sm"
+      >
+        <span class="step-badge flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold">
+          <span class="step-num">3</span>
+          <Check class="step-check hidden h-3.5 w-3.5" stroke-width={3} />
+        </span>
+        <span class="whitespace-nowrap">Rekomendasi</span>
+      </button>
+    </nav>
+
+    <!-- Empty spacer for balanced centering on desktop -->
+    <div class="hidden w-[132px] shrink-0 md:block"></div>
+  </div>
+</header>

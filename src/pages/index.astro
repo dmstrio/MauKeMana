@@ -1,0 +1,121 @@
+---
+import { LocateFixed, Minus, Plus } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StepHeader from '../components/StepHeader.astro';
+import LocationStep from '../components/LocationStep.astro';
+import CategoryStep from '../components/CategoryStep.astro';
+import ResultsView from '../components/ResultsView.astro';
+---
+
+<BaseLayout>
+  <StepHeader />
+
+  <main class="flex min-h-0 flex-1 flex-col">
+    <!-- Persistent Split-Screen Workspace (Step 1 & 2) -->
+    <div
+      id="split-workspace"
+      class="grid min-h-0 w-full flex-1 grid-cols-1 lg:grid-cols-[44%_56%]"
+    >
+      <!-- Left Control Panel -->
+      <div class="h-full min-h-0 w-full overflow-y-auto bg-white lg:overflow-hidden">
+        <LocationStep />
+        <CategoryStep />
+      </div>
+
+      <!-- Right Persistent Interactive Map -->
+      <div class="relative hidden h-full min-h-0 w-full overflow-hidden border-l border-slate-200 bg-slate-100 lg:block">
+        <div id="workspace-map" class="h-full w-full"></div>
+
+        <!-- Top-Left Frosted Status Pill (Step 1) -->
+        <div
+          id="map-pill-step1"
+          class="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-white/95 py-1.5 pl-2 pr-2.5 shadow-md backdrop-blur-md"
+        >
+          <div class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-orange-200 bg-orange-50 text-brand-orange">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-orange"></span>
+          </div>
+          <span class="text-xs font-extrabold text-brand-navy sm:text-sm">Peta Interaktif</span>
+          <span class="h-4 w-px bg-slate-200"></span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-brand-navy px-2.5 py-1 text-xs font-bold text-white">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 9 5 12 1.8-5.2L21 14Z"></path>
+              <path d="M7.2 2.2 8 5.1"></path>
+              <path d="m5.1 8-2.9-.8"></path>
+              <path d="M14 4.1 12 6"></path>
+              <path d="m6 12-1.9 2"></path>
+            </svg>
+            <span>Klik pilih titik</span>
+          </span>
+        </div>
+
+        <!-- Top-Left Redesigned Category & Radius Pill (Step 2) -->
+        <div
+          id="map-pill-step2"
+          class="pointer-events-none absolute left-4 top-4 z-10 hidden items-center gap-2.5 rounded-full border border-slate-200/80 bg-white/95 py-1.5 pl-2 pr-2.5 shadow-md backdrop-blur-md"
+        >
+          <div class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-orange-200 bg-orange-50 text-brand-orange">
+            <span id="map-pill-icon" class="flex items-center justify-center"></span>
+            <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-orange"></span>
+          </div>
+          <span id="map-pill-category" class="text-xs font-extrabold text-brand-navy sm:text-sm">
+            Kuliner &amp; Makan
+          </span>
+          <span class="h-4 w-px bg-slate-200"></span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-brand-navy px-2.5 py-1 text-xs font-bold text-white">
+            <span id="map-pill-radius-icon" class="flex items-center justify-center"></span>
+            <span id="map-pill-radius">5 km</span>
+          </span>
+        </div>
+
+        <!-- Top-Right Floating Map Controls -->
+        <div class="absolute right-4 top-4 z-10 flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-md backdrop-blur-sm">
+          <button
+            id="map-zoom-in-btn"
+            type="button"
+            class="flex h-9 w-9 cursor-pointer items-center justify-center border-b border-slate-100 text-brand-navy transition hover:bg-slate-50"
+            aria-label="Perbesar peta"
+          >
+            <Plus class="h-4 w-4" />
+          </button>
+          <button
+            id="map-zoom-out-btn"
+            type="button"
+            class="flex h-9 w-9 cursor-pointer items-center justify-center border-b border-slate-100 text-brand-navy transition hover:bg-slate-50"
+            aria-label="Perkecil peta"
+          >
+            <Minus class="h-4 w-4" />
+          </button>
+          <button
+            id="map-recenter-btn"
+            type="button"
+            class="flex h-9 w-9 cursor-pointer items-center justify-center text-brand-navy transition hover:bg-slate-50"
+            aria-label="Pusatkan ulang peta"
+          >
+            <LocateFixed class="h-4 w-4" />
+          </button>
+        </div>
+
+        <!-- Bottom-Left Floating Info Card -->
+        <div class="pointer-events-none absolute bottom-4 left-4 z-10 max-w-xs rounded-xl border border-white/80 bg-white/92 px-3.5 py-2.5 shadow-lg backdrop-blur-md">
+          <p id="map-card-title" class="truncate text-xs font-extrabold text-brand-navy">
+            Menteng, Jakarta Pusat
+          </p>
+          <p id="map-card-subtitle" class="mt-0.5 text-[11px] text-slate-500">
+            Gerakkan atau klik peta untuk geser lokasi
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Full-Width Results View (No Map) -->
+    <ResultsView />
+  </main>
+
+  <script>
+    import '../scripts/app.ts';
+  </script>
+</BaseLayout>

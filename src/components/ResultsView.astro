@@ -1,0 +1,149 @@
+---
+import {
+  MapPin,
+  Search,
+  SlidersHorizontal,
+} from '@lucide/astro';
+---
+
+<section id="step-3" class="mk-bg-results hidden min-h-0 w-full flex-1 flex-col gap-3 px-4 py-3.5 sm:px-6">
+  <!-- 1. Bar Keterangan Lokasi -->
+  <div class="flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs">
+    <div class="flex min-w-0 items-center gap-2 text-sm">
+      <MapPin class="h-4 w-4 shrink-0 text-brand-orange" />
+      <span id="results-summary-text" class="truncate font-bold text-brand-navy">
+        Memuat lokasi...
+      </span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        id="change-location-btn"
+        type="button"
+        class="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-brand-navy transition hover:border-brand-navy/30 hover:bg-slate-50"
+      >
+        <span>Ganti Lokasi</span>
+      </button>
+      <button
+        id="change-filter-btn"
+        type="button"
+        class="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-brand-navy transition hover:border-brand-navy/30 hover:bg-slate-100"
+      >
+        <SlidersHorizontal class="h-3.5 w-3.5" />
+        <span>Ubah Filter</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading Skeleton State -->
+  <div id="results-loading" class="hidden min-h-0 flex-1 flex-col gap-3">
+    <div class="flex shrink-0 items-center gap-3 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-2.5 text-sm font-semibold text-brand-navy">
+      <span class="h-4 w-4 animate-spin rounded-full border-2 border-brand-orange border-t-transparent"></span>
+      <span id="loading-message">Mencari tempat seru di sekitarmu...</span>
+    </div>
+    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="mk-skeleton h-60 rounded-xl"></div>
+      <div class="mk-skeleton h-60 rounded-xl"></div>
+      <div class="mk-skeleton h-60 rounded-xl"></div>
+      <div class="mk-skeleton h-60 rounded-xl"></div>
+      <div class="mk-skeleton h-60 rounded-xl"></div>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div id="results-error" class="hidden rounded-2xl border border-red-200 bg-white p-8 text-center shadow-xs">
+    <p class="mb-2 text-lg font-extrabold text-brand-navy">Oops, ada kendala saat mencari</p>
+    <p id="results-error-message" class="mx-auto mb-5 max-w-md text-sm text-slate-500">
+      Server data sedang sibuk. Silakan coba lagi.
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <button
+        id="retry-search-btn"
+        type="button"
+        class="min-h-[40px] cursor-pointer rounded-xl bg-brand-orange px-5 text-sm font-bold text-white transition hover:bg-brand-orange-hover"
+      >
+        Coba Lagi
+      </button>
+      <button
+        id="error-change-filter-btn"
+        type="button"
+        class="min-h-[40px] cursor-pointer rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-brand-navy transition hover:bg-slate-50"
+      >
+        Ubah Lokasi / Radius
+      </button>
+    </div>
+  </div>
+
+  <!-- Results Content -->
+  <div id="results-content" class="flex min-h-0 flex-1 flex-col gap-3">
+    <!-- 2. Top 5 Terbaik di Sekitarmu -->
+    <div class="shrink-0">
+      <div class="mb-2.5 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold tracking-tight text-brand-navy sm:text-xl">
+            Top 5 Terbaik di Sekitarmu
+          </h2>
+          <p class="text-[11px] text-slate-500">
+            Urutan berdasarkan kelengkapan info publik &amp; jarak
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="top5-count-label" class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">
+            0 tempat
+          </span>
+          <button
+            id="shuffle-top5-btn"
+            type="button"
+            class="inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-full border border-brand-orange/40 bg-orange-50 px-3 text-xs font-bold text-brand-orange transition hover:bg-brand-orange hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-orange/30 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <span>Cari Lagi</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="top5-list" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5"></div>
+    </div>
+
+    <!-- 3. Semua yang Terdekat (internal scroll only) -->
+    <div class="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl border border-orange-200/80 bg-white p-3.5 shadow-xs">
+      <div class="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-brand-orange">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+          </span>
+          <h3 class="text-base font-extrabold text-brand-navy">
+            Semua yang Terdekat
+          </h3>
+          <span id="nearby-count-label" class="rounded-full bg-orange-100/80 px-2.5 py-0.5 text-[11px] font-bold text-brand-orange">
+            0 lainnya
+          </span>
+          <span class="hidden rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 sm:inline-flex">
+            Gulir untuk lihat semua ↓
+          </span>
+        </div>
+        <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-0.5 focus-within:border-brand-orange focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-orange/15">
+          <Search class="h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <input
+            id="nearby-filter-input"
+            type="text"
+            placeholder="Cari nama tempat..."
+            class="min-h-[32px] w-full bg-transparent text-xs font-medium text-brand-navy placeholder:text-slate-400 focus:outline-none sm:w-48"
+          />
+        </div>
+      </div>
+
+      <div id="nearby-list" class="mk-scroll-orange grid min-h-0 flex-1 grid-cols-1 content-start gap-2.5 overflow-y-auto pr-1.5 sm:grid-cols-2 lg:grid-cols-4"></div>
+    </div>
+  </div>
+
+  <!-- 4. Atribusi bawah -->
+  <p class="shrink-0 text-center text-[11px] text-slate-400">
+    © 2026 MauKeMana. Hak cipta dilindungi.
+  </p>
+</section>

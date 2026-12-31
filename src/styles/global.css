@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme {
+  --color-brand-navy: #023453;
+  --color-brand-navy-soft: #0a4a73;
+  --color-brand-orange: #f97316;
+  --color-brand-orange-hover: #ea580c;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #023453;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    font-family: inherit;
+  }
+}
+
+/* Skeleton shimmer */
+@keyframes mk-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.mk-skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: mk-shimmer 1.5s infinite linear;
+}
+
+/* Card enter animation */
+@keyframes mk-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mk-fade-up {
+  animation: mk-fade-up 0.25s ease both;
+}
+
+/* Pulsing origin pin for interactive map */
+@keyframes mk-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.mk-pin-wrap {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.mk-pin-pulse {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #f97316;
+  animation: mk-pulse 1.8s infinite ease-out;
+}
+
+.mk-pin-dot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #f97316;
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.55);
+}
+
+/* MapLibre overrides */
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Line clamp helper */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Smooth scrollbar */
+.mk-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.mk-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mk-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.mk-scroll-orange::-webkit-scrollbar {
+  width: 6px;
+}
+
+.mk-scroll-orange::-webkit-scrollbar-track {
+  background: #fff7ed;
+  border-radius: 9999px;
+}
+
+.mk-scroll-orange::-webkit-scrollbar-thumb {
+  background: #f97316;
+  border-radius: 9999px;
+}
+
+/* Subtle themed backgrounds per step */
+.mk-bg-location {
+  background-color: #fffdfa;
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 8% 88%, rgba(2, 52, 83, 0.04) 0%, transparent 40%),
+    url("data:image/svg+xml,%3Csvg width='520' height='640' viewBox='0 0 520 640' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M300 -20C340 60 440 40 480 120C520 200 410 240 440 320' stroke='%23e2e8f0' stroke-width='1.2' opacity='0.7'/%3E%3Cpath d='M260 -10C310 85 415 65 460 155C505 245 385 275 420 355' stroke='%23e2e8f0' stroke-width='1' opacity='0.55'/%3E%3Cpath d='M340 -30C375 35 465 20 500 95' stroke='%23fed7aa' stroke-width='1.2' opacity='0.5'/%3E%3Cpath d='M330 20C365 95 450 85 465 165C480 245 390 250 380 310' stroke='%23f97316' stroke-width='1.5' stroke-dasharray='5 6' opacity='0.28'/%3E%3Cpath d='M-20 540C50 510 90 580 160 620' stroke='%23f97316' stroke-width='1.5' stroke-dasharray='5 6' opacity='0.22'/%3E%3Ccircle cx='398' cy='180' r='5' fill='%23fdba74' opacity='0.45'/%3E%3Ccircle cx='462' cy='218' r='4' fill='%23fdba74' opacity='0.35'/%3E%3Ccircle cx='106' cy='568' r='4' fill='%23cbd5e1' opacity='0.5'/%3E%3Cpath d='M370 110h10M375 105v10' stroke='%23cbd5e1' stroke-width='1.4' opacity='0.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: right top;
+}
+
+.mk-bg-category {
+  background-color: #fafcff;
+  background-image:
+    radial-gradient(circle at 92% 16%, rgba(2, 52, 83, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 10% 85%, rgba(249, 115, 22, 0.07) 0%, transparent 42%),
+    url("data:image/svg+xml,%3Csvg width='480' height='600' viewBox='0 0 480 600' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='430' cy='90' r='68' stroke='%23cbd5e1' stroke-width='1.1' opacity='0.55'/%3E%3Ccircle cx='430' cy='90' r='116' stroke='%23cbd5e1' stroke-width='1' stroke-dasharray='4 6' opacity='0.45'/%3E%3Ccircle cx='430' cy='90' r='164' stroke='%23fed7aa' stroke-width='1' opacity='0.45'/%3E%3Ccircle cx='40' cy='530' r='74' stroke='%23fdba74' stroke-width='1' stroke-dasharray='4 6' opacity='0.35'/%3E%3Cpath d='M430 14v12M430 154v12M354 90h12' stroke='%2394a3b8' stroke-width='1.2' opacity='0.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: right top;
+}
+
+.mk-bg-results {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle at 95% 4%, rgba(249, 115, 22, 0.07) 0%, transparent 32%),
+    radial-gradient(circle at 4% 96%, rgba(2, 52, 83, 0.05) 0%, transparent 34%),
+    radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
