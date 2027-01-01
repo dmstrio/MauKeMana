@@ -749,7 +749,7 @@ function initStep2(): void {
   el('step2-back-btn').addEventListener('click', () => goToStep(1));
 
   el('search-places-btn').addEventListener('click', () => {
-    state.keyword = el<HTMLInputElement>('keyword-input').value.trim();
+    state.keyword = '';
     runPlaceSearch();
   });
 }
