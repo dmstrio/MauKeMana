@@ -164,6 +164,39 @@ export const CATEGORIES: CategoryConfig[] = [
       { key: 'historic', values: ['monument', 'memorial', 'castle', 'ruins', 'archaeological_site'] },
     ],
   },
+  {
+    id: 'hotel',
+    label: 'Hotel & Penginapan',
+    shortLabel: 'Penginapan',
+    description: 'Hotel, guest house, hostel & resor',
+    icon: 'bed',
+    defaultRadiusKm: 10,
+    osmFilters: [
+      { key: 'tourism', values: ['hotel', 'guest_house', 'hostel', 'resort', 'motel'] },
+    ],
+  },
+  {
+    id: 'olahraga',
+    label: 'Olahraga & Gym',
+    shortLabel: 'Olahraga',
+    description: 'Gym, pusat kebugaran, kolam renang & lapangan',
+    icon: 'dumbbell',
+    defaultRadiusKm: 10,
+    osmFilters: [
+      { key: 'leisure', values: ['fitness_centre', 'sports_centre', 'swimming_pool', 'golf_course'] },
+    ],
+  },
+  {
+    id: 'kesehatan',
+    label: 'Kesehatan & Apotek',
+    shortLabel: 'Kesehatan',
+    description: 'Rumah sakit, klinik, dokter & apotek terdekat',
+    icon: 'heart-pulse',
+    defaultRadiusKm: 5,
+    osmFilters: [
+      { key: 'amenity', values: ['hospital', 'clinic', 'pharmacy', 'doctors', 'dentist'] },
+    ],
+  },
 ];
 
 export function getCategoryConfig(id: string): CategoryConfig {

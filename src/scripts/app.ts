@@ -96,6 +96,9 @@ function createStaticSvg(name: string, className = 'h-5 w-5'): SVGSVGElement {
     'shopping-bag': ['M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z', 'M3 6h18', 'M16 10a4 4 0 0 1-8 0'],
     trees: ['M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z', 'M7 16v6', 'M13 19v3', 'M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5'],
     landmark: ['M3 22h18', 'M6 18v-7', 'M10 18v-7', 'M14 18v-7', 'M18 18v-7', 'm12 2 8 5H4Z'],
+    bed: ['M2 4v16', 'M2 8h18a2 2 0 0 1 2 2v10', 'M2 17h20', 'M6 8v9'],
+    dumbbell: ['M6.5 6.5h11', 'M6.5 17.5h11', 'M3 10v4', 'M21 10v4', 'M6 6v12', 'M18 6v12'],
+    'heart-pulse': ['M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z', 'M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27'],
     radio: ['M4.9 19.1C1 15.2 1 8.8 4.9 4.9', 'M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5', 'M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5', 'M19.1 4.9C23 8.8 23 15.1 19.1 19'],
   };
 
@@ -170,6 +173,18 @@ const CATEGORY_MAP_COPY: Record<string, { title: string; subtitle: string }> = {
   budaya: {
     title: 'Jelajahi cerita di sekitar',
     subtitle: 'Geser titik peta buat intip spot budaya terdekat.',
+  },
+  hotel: {
+    title: 'Cari tempat istirahat nyaman',
+    subtitle: 'Atur jarak atau klik peta buat pilih area menginap.',
+  },
+  olahraga: {
+    title: 'Saatnya gerak & tetap bugar!',
+    subtitle: 'Geser titik peta buat cari gym atau lapangan terdekat.',
+  },
+  kesehatan: {
+    title: 'Butuh layanan kesehatan cepat?',
+    subtitle: 'Atur jarak buat temukan apotek atau klinik terdekat.',
   },
 };
 
@@ -749,7 +764,7 @@ function initStep2(): void {
   el('step2-back-btn').addEventListener('click', () => goToStep(1));
 
   el('search-places-btn').addEventListener('click', () => {
-    state.keyword = '';
+    state.keyword = el<HTMLInputElement>('keyword-input').value.trim();
     runPlaceSearch();
   });
 }

@@ -5,6 +5,9 @@ export type CategoryId =
   | 'belanja'
   | 'alam'
   | 'budaya'
+  | 'hotel'
+  | 'olahraga'
+  | 'kesehatan'
   | 'bebas';
 
 export interface GeoOrigin {
