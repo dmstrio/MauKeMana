@@ -128,7 +128,7 @@ function createCircleGeoJSON(
     const bearing = (i / points) * 2 * Math.PI;
     const destLat = Math.asin(
       Math.sin(latRad) * Math.cos(angDist) +
-        Math.cos(latRad) * Math.sin(angDist) * Math.cos(bearing)
+      Math.cos(latRad) * Math.sin(angDist) * Math.cos(bearing)
     );
     const destLng =
       lngRad +
@@ -703,6 +703,18 @@ function initStep1(): void {
 }
 
 // ---------- Step 2: Category & Radius ----------
+const CATEGORY_KEYWORD_EXAMPLES: Record<string, string> = {
+  kuliner: 'Contoh: ramen, sate, bakso, sushi, seafood',
+  hiburan: 'Contoh: kolam renang, bioskop, playground, waterpark',
+  kopi: 'Contoh: matcha, cokelat, kopi susu, gelato, rooftop',
+  belanja: 'Contoh: toko buku, elektronik, thrifting, florist, mall',
+  alam: 'Contoh: taman kota, danau, pantai, hutan kota',
+  budaya: 'Contoh: galeri seni, sejarah, perpustakaan, monumen',
+  hotel: 'Contoh: hotel bintang 4, villa, guest house, resort',
+  olahraga: 'Contoh: gym, futsal, kolam renang, badminton',
+  kesehatan: 'Contoh: apotek 24 jam, klinik gigi, rumah sakit',
+};
+
 function updateCategoryUI(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-category-card]').forEach((card) => {
     const id = card.dataset.categoryCard as CategoryId;
@@ -734,6 +746,12 @@ function updateCategoryUI(): void {
     pill.classList.toggle('text-brand-navy', !active);
     pill.classList.toggle('border-slate-200', !active);
   });
+  const exampleEl = document.getElementById('keyword-example');
+  if (exampleEl) {
+    exampleEl.textContent =
+      CATEGORY_KEYWORD_EXAMPLES[state.categoryId] ??
+      'Contoh: ramen, sate, bakso, sushi, seafood';
+  }
 }
 
 function initStep2(): void {
@@ -808,9 +826,8 @@ function applyPhotoToCard(placeId: string, photo: PhotoResult | null): void {
 
 function buildTop5Card(place: PlaceItem, rank: number): HTMLElement {
   const card = document.createElement('article');
-  card.className = `mk-fade-up group flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border bg-white shadow-2xs transition hover:shadow-md sm:w-auto sm:shrink ${
-    rank === 1 ? 'border-orange-300 ring-1 ring-orange-200' : 'border-slate-200 hover:border-orange-300'
-  }`;
+  card.className = `mk-fade-up group flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border bg-white shadow-2xs transition hover:shadow-md sm:w-auto sm:shrink ${rank === 1 ? 'border-orange-300 ring-1 ring-orange-200' : 'border-slate-200 hover:border-orange-300'
+    }`;
 
   // Compact photo area that fits 1280x720 without outer scroll
   const media = document.createElement('div');
